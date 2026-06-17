@@ -1,0 +1,118 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5f1;
+  margin: 0;
+  color: #222;
+}
+
+header {
+  background: #2e5b3b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+}
+
+.container {
+  width: 95%;
+  max-width: 1400px;
+  margin: auto;
+  padding: 20px;
+}
+
+.controls {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+input, select {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #aaa;
+}
+
+.stats {
+  background: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15);
+}
+
+.card h3 {
+  margin-top: 0;
+  color: #2e5b3b;
+}
+
+/* Card evidenziata per treks Manaslu (dislivello >= 1200) */
+.card.manaslu {
+  border: 2px solid #2e5b3b;
+  background: #f3faf5;
+}
+
+.tags {
+  margin-top: 10px;
+}
+
+.tag {
+  display: inline-block;
+  background: #e6efe7;
+  padding: 5px 8px;
+  border-radius: 8px;
+  margin: 3px;
+  font-size: 0.85em;
+}
+
+.tag.badge {
+  background: #ffe8d6;
+}
+
+.buttons button {
+  margin: 5px 5px 0 0;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.link {
+  display: block;
+  margin-top: 8px;
+}
+
+#installBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 16px;
+  background: #2e5b3b;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  z-index: 999;
+  cursor: pointer;
+}

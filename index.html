@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manaslu Training - Database Trekking Trentino</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2e5b3b">
+</head>
+<body>
+
+  <header>
+    <h1>🏔️ Manaslu Training</h1>
+    <p>Database trekking entro circa 1h30 da Dro (TN)</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Dislivello totale completato -->
+    <div id="dplusBox" class="stats"></div>
+
+    <!-- Carico settimanale -->
+    <div class="stats">
+      📊 <span id="weeklyLoad"></span>
+    </div>
+
+    <!-- Coach suggerimento -->
+    <div class="stats">
+      🔥 Coach: <span id="coach"></span>
+    </div>
+
+    <!-- Controlli filtri -->
+    <div class="controls">
+      <input id="search" placeholder="Cerca trekking">
+
+      <select id="zona">
+        <option value="">Tutte le zone</option>
+        <option>Garda Trentino</option>
+        <option>Monte Baldo</option>
+        <option>Brenta</option>
+        <option>Bondone</option>
+        <option>Pasubio</option>
+        <option>Lessinia</option>
+        <option>Lagorai</option>
+        <option>Adamello</option>
+      </select>
+
+      <select id="dislivello">
+        <option value="">Tutti i dislivelli</option>
+        <option value="0-800">fino a 800 m</option>
+        <option value="800-1200">800-1200 m</option>
+        <option value="1200-1600">1200-1600 m</option>
+        <option value="1600-3000">oltre 1600 m</option>
+      </select>
+
+      <select id="difficolta">
+        <option value="">Tutte difficoltà</option>
+        <option>T</option>
+        <option>E</option>
+        <option>EE</option>
+      </select>
+
+      <select id="sort">
+        <option value="asc">Dislivello crescente</option>
+        <option value="desc">Dislivello decrescente</option>
+      </select>
+    </div>
+
+    <!-- Statistiche completati / preferiti -->
+    <div class="stats">
+      Treks completati: <span id="doneCount">0</span> |
+      Preferiti: <span id="favCount">0</span>
+    </div>
+
+    <!-- Controlli GPS trek live -->
+    <div class="controls">
+      <button onclick="startTracking()">▶ Start Trek</button>
+      <button onclick="endTrek()">⛔ Stop Trek</button>
+      <div id="liveStats"></div>
+    </div>
+
+    <!-- Cards trekking -->
+    <div id="cards" class="cards"></div>
+
+    <!-- Mappa Leaflet -->
+    <div id="map" style="height:400px; margin-top:20px; border-radius:12px;"></div>
+
+  </div>
+
+  <!-- Pulsante installa PWA -->
+  <button id="installBtn">📲 Installa app</button>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+  <script src="analytics.js"></script>
+  <script src="gps.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+
+</body>
+</html>
