@@ -1,106 +1,1150 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Manaslu Training - Database Trekking Trentino</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2e5b3b">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manaslu Training</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────────── */
+:root {
+  --pine:     #1e3a2a;
+  --forest:   #2e5b3b;
+  --moss:     #4a7c59;
+  --sage:     #8fb89a;
+  --mist:     #deeae1;
+  --snow:     #f4f8f5;
+  --stone:    #8a9490;
+  --rock:     #3d4f45;
+  --amber:    #c97c2e;
+  --amber-lt: #f5e6cf;
+  --red:      #c0392b;
+  --ink:      #1a2420;
+  --white:    #ffffff;
+  --radius:   14px;
+  --shadow:   0 2px 12px rgba(30,58,42,.10);
+  --shadow-lg:0 8px 32px rgba(30,58,42,.16);
+}
+
+/* ── RESET ───────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--snow);color:var(--ink);line-height:1.55;min-height:100vh}
+
+/* ── HEADER ──────────────────────────────────────────────────────── */
+header{
+  background:var(--pine);
+  color:var(--white);
+  padding:28px 24px 22px;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 16px rgba(0,0,0,.35);
+}
+.header-inner{max-width:1400px;margin:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.4rem,3vw,2rem);
+  letter-spacing:-.01em;
+  flex:1;
+}
+header h1 span{color:var(--sage);font-style:italic}
+.header-stats{display:flex;gap:12px;flex-wrap:wrap}
+.hstat{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;
+  padding:6px 12px;
+  font-size:.8rem;
+  font-family:'JetBrains Mono',monospace;
+  white-space:nowrap;
+}
+
+/* ── LAYOUT ──────────────────────────────────────────────────────── */
+.shell{max-width:1400px;margin:auto;padding:20px 16px 80px}
+
+/* ── DASHBOARD STATS ─────────────────────────────────────────────── */
+.dashboard{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;margin-bottom:24px;
+}
+.dbox{
+  background:var(--white);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow);
+  border-left:3px solid var(--forest);
+}
+.dbox .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--stone);font-weight:600}
+.dbox .value{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--pine);line-height:1.1;margin-top:4px}
+.dbox .sub{font-size:.78rem;color:var(--moss);margin-top:2px}
+
+/* ── COACH ───────────────────────────────────────────────────────── */
+.coach-box{
+  background:var(--pine);color:var(--white);
+  border-radius:var(--radius);padding:16px 20px;
+  margin-bottom:24px;box-shadow:var(--shadow-lg);
+  display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;
+}
+.coach-box .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--sage);font-weight:600;display:block;margin-bottom:4px}
+.coach-text{font-size:.93rem;line-height:1.5;flex:1}
+
+/* ── GPS STRIP ───────────────────────────────────────────────────── */
+.gps-strip{
+  background:var(--white);border-radius:var(--radius);
+  padding:14px 18px;margin-bottom:24px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  box-shadow:var(--shadow);border:1px solid var(--mist);
+}
+.gps-btn{
+  padding:9px 18px;border:none;border-radius:9px;
+  font-family:'Inter',sans-serif;font-weight:600;font-size:.85rem;
+  cursor:pointer;transition:all .15s;
+}
+.gps-btn.start{background:var(--forest);color:var(--white)}
+.gps-btn.stop {background:var(--red);color:var(--white)}
+.gps-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+#liveStats{
+  font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  color:var(--moss);flex:1;
+}
+
+/* ── FILTERS ─────────────────────────────────────────────────────── */
+.filters{
+  background:var(--white);border-radius:var(--radius);
+  padding:16px;margin-bottom:20px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:10px;box-shadow:var(--shadow);
+}
+.filters input,.filters select{
+  padding:9px 12px;border-radius:9px;
+  border:1.5px solid var(--mist);
+  font-family:'Inter',sans-serif;font-size:.85rem;
+  color:var(--ink);background:var(--snow);
+  transition:border-color .15s;
+  width:100%;
+}
+.filters input:focus,.filters select:focus{
+  outline:none;border-color:var(--moss);background:var(--white);
+}
+
+/* ── CARDS GRID ──────────────────────────────────────────────────── */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:16px;
+}
+.card{
+  background:var(--white);border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;transition:transform .18s,box-shadow .18s;
+  cursor:pointer;border:1.5px solid transparent;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--sage)}
+.card.manaslu{border-color:var(--forest)}
+.card.fatto   {opacity:.72}
+
+.card-top{
+  background:var(--pine);padding:14px 16px 10px;
+  position:relative;
+}
+.card-top h3{
+  font-family:'DM Serif Display',serif;
+  font-size:1rem;color:var(--white);line-height:1.3;
+  padding-right:40px;
+}
+.card-zona{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--sage);margin-top:3px;
+}
+.diff-badge{
+  position:absolute;top:12px;right:12px;
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;font-family:'JetBrains Mono',monospace;
+}
+.diff-T  {background:#c8e6c9;color:#1b5e20}
+.diff-E  {background:#fff9c4;color:#6d4c00}
+.diff-EE {background:#ffccbc;color:#b71c1c}
+.diff-EEA{background:#f8bbd0;color:#880e4f}
+
+.card-body{padding:14px 16px}
+.card-metrics{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:6px;margin-bottom:12px;
+}
+.metric{
+  background:var(--snow);border-radius:8px;
+  padding:7px 10px;
+}
+.metric .k{font-size:.68rem;color:var(--stone);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.metric .v{font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--pine);font-weight:500;margin-top:1px}
+
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.tag{
+  font-size:.72rem;padding:3px 8px;border-radius:6px;
+  background:var(--mist);color:var(--moss);font-weight:500;
+}
+.tag.badge-manaslu{background:var(--pine);color:var(--sage)}
+.tag.badge-quota  {background:var(--rock);color:#c8e6c9}
+.tag.badge-lungo  {background:var(--amber-lt);color:var(--amber)}
+
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  flex:1;padding:8px 10px;border:none;border-radius:9px;
+  font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;
+  cursor:pointer;transition:all .15s;min-width:80px;text-align:center;
+}
+.btn-detail{background:var(--forest);color:var(--white)}
+.btn-fatto  {background:var(--mist);color:var(--forest)}
+.btn-fatto.active{background:#d4edda;color:#1b5e20}
+.btn-fav    {background:var(--mist);color:var(--rock)}
+.btn-fav.active{background:#fff3cd;color:#856404}
+.btn:hover  {filter:brightness(.94);transform:translateY(-1px)}
+
+/* ── MODAL ───────────────────────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(20,35,28,.72);
+  z-index:1000;display:none;align-items:center;justify-content:center;
+  padding:16px;backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--white);border-radius:20px;
+  max-width:760px;width:100%;max-height:90vh;
+  overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.35);
+}
+.modal-header{
+  background:var(--pine);padding:22px 24px 18px;
+  position:sticky;top:0;z-index:10;
+  border-radius:20px 20px 0 0;
+}
+.modal-header h2{
+  font-family:'DM Serif Display',serif;
+  color:var(--white);font-size:1.3rem;line-height:1.3;
+  padding-right:40px;
+}
+.modal-zona{color:var(--sage);font-size:.8rem;margin-top:4px;text-transform:uppercase;letter-spacing:.07em}
+.modal-close{
+  position:absolute;top:18px;right:18px;
+  background:rgba(255,255,255,.12);border:none;
+  color:var(--white);width:34px;height:34px;
+  border-radius:50%;font-size:1.1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:rgba(255,255,255,.22)}
+
+.modal-body{padding:22px 24px}
+.modal-metrics{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+  gap:10px;margin-bottom:20px;
+}
+.mmetric{
+  background:var(--snow);border-radius:10px;padding:10px 14px;
+  text-align:center;
+}
+.mmetric .mk{font-size:.68rem;color:var(--stone);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.mmetric .mv{font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:var(--pine);font-weight:500;margin-top:3px}
+
+.modal-section{margin-bottom:20px}
+.modal-section h4{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--stone);font-weight:700;margin-bottom:10px;
+  border-bottom:1px solid var(--mist);padding-bottom:6px;
+}
+.modal-section p{font-size:.88rem;color:var(--rock);line-height:1.65}
+.waypoints{list-style:none;counter-reset:wp}
+.waypoints li{
+  counter-increment:wp;
+  padding:8px 12px 8px 42px;
+  position:relative;font-size:.86rem;color:var(--rock);
+  border-bottom:1px solid var(--mist);
+}
+.waypoints li:last-child{border-bottom:none}
+.waypoints li::before{
+  content:counter(wp);
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;background:var(--pine);color:var(--white);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;font-family:'JetBrains Mono',monospace;
+}
+.tips{list-style:none}
+.tips li{
+  padding:6px 0 6px 22px;position:relative;
+  font-size:.85rem;color:var(--rock);
+}
+.tips li::before{content:"→";position:absolute;left:0;color:var(--moss)}
+
+#modalMap{height:260px;border-radius:12px;margin-bottom:20px;overflow:hidden}
+
+/* ── EMPTY STATE ─────────────────────────────────────────────────── */
+.empty{
+  grid-column:1/-1;text-align:center;padding:60px 20px;
+  color:var(--stone);
+}
+.empty span{font-size:3rem;display:block;margin-bottom:12px}
+
+/* ── INSTALL BTN ─────────────────────────────────────────────────── */
+#installBtn{
+  position:fixed;bottom:20px;right:20px;
+  padding:12px 18px;background:var(--pine);color:var(--white);
+  border:none;border-radius:12px;font-family:'Inter',sans-serif;
+  font-size:.85rem;font-weight:600;cursor:pointer;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);z-index:500;
+  display:none;
+}
+#installBtn.show{display:block}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────────── */
+@media(max-width:600px){
+  .modal-body{padding:16px}
+  .card-metrics{grid-template-columns:1fr 1fr}
+  .modal-metrics{grid-template-columns:repeat(3,1fr)}
+}
+</style>
 </head>
 <body>
 
-  <header>
-    <h1>🏔️ Manaslu Training</h1>
-    <p>Database trekking entro circa 1h30 da Dro (TN)</p>
-  </header>
-
-  <div class="container">
-
-    <!-- Dislivello totale completato -->
-    <div id="dplusBox" class="stats"></div>
-
-    <!-- Carico settimanale -->
-    <div class="stats">
-      📊 <span id="weeklyLoad"></span>
+<header>
+  <div class="header-inner">
+    <h1>🏔 Manaslu <span>Training</span></h1>
+    <div class="header-stats">
+      <div class="hstat">Treks: <span id="hDone">0</span> / <span id="hTotal">0</span></div>
+      <div class="hstat">D+ totale: <span id="hDplus">0</span> m</div>
+      <div class="hstat">Carico 7gg: <span id="hWeekly">0</span> m</div>
     </div>
+  </div>
+</header>
 
-    <!-- Coach suggerimento -->
-    <div class="stats">
-      🔥 Coach: <span id="coach"></span>
+<div class="shell">
+
+  <!-- DASHBOARD -->
+  <div class="dashboard">
+    <div class="dbox">
+      <div class="label">Completati</div>
+      <div class="value" id="doneCount">0</div>
+      <div class="sub">su <span id="totalCount">0</span> trekking</div>
     </div>
-
-    <!-- Controlli filtri -->
-    <div class="controls">
-      <input id="search" placeholder="Cerca trekking">
-
-      <select id="zona">
-        <option value="">Tutte le zone</option>
-        <option>Garda Trentino</option>
-        <option>Monte Baldo</option>
-        <option>Brenta</option>
-        <option>Bondone</option>
-        <option>Pasubio</option>
-        <option>Lessinia</option>
-        <option>Lagorai</option>
-        <option>Adamello</option>
-      </select>
-
-      <select id="dislivello">
-        <option value="">Tutti i dislivelli</option>
-        <option value="0-800">fino a 800 m</option>
-        <option value="800-1200">800-1200 m</option>
-        <option value="1200-1600">1200-1600 m</option>
-        <option value="1600-3000">oltre 1600 m</option>
-      </select>
-
-      <select id="difficolta">
-        <option value="">Tutte difficoltà</option>
-        <option>T</option>
-        <option>E</option>
-        <option>EE</option>
-      </select>
-
-      <select id="sort">
-        <option value="asc">Dislivello crescente</option>
-        <option value="desc">Dislivello decrescente</option>
-      </select>
+    <div class="dbox">
+      <div class="label">D+ accumulato</div>
+      <div class="value" id="dplusTotal">0</div>
+      <div class="sub">metri totali fatti</div>
     </div>
-
-    <!-- Statistiche completati / preferiti -->
-    <div class="stats">
-      Treks completati: <span id="doneCount">0</span> |
-      Preferiti: <span id="favCount">0</span>
+    <div class="dbox">
+      <div class="label">Preferiti</div>
+      <div class="value" id="favCount">0</div>
+      <div class="sub">salvati</div>
     </div>
-
-    <!-- Controlli GPS trek live -->
-    <div class="controls">
-      <button onclick="startTracking()">▶ Start Trek</button>
-      <button onclick="endTrek()">⛔ Stop Trek</button>
-      <div id="liveStats"></div>
+    <div class="dbox">
+      <div class="label">Carico settimana</div>
+      <div class="value" id="weeklyVal">0</div>
+      <div class="sub">m D+ ultimi 7 giorni</div>
     </div>
-
-    <!-- Cards trekking -->
-    <div id="cards" class="cards"></div>
-
-    <!-- Mappa Leaflet -->
-    <div id="map" style="height:400px; margin-top:20px; border-radius:12px;"></div>
-
   </div>
 
-  <!-- Pulsante installa PWA -->
-  <button id="installBtn">📲 Installa app</button>
+  <!-- COACH -->
+  <div class="coach-box">
+    <div>
+      <span class="label">🧭 Coach</span>
+      <div class="coach-text" id="coachText">Caricamento…</div>
+    </div>
+  </div>
 
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-  <script src="app.js"></script>
-  <script src="analytics.js"></script>
-  <script src="gps.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("service-worker.js");
+  <!-- GPS -->
+  <div class="gps-strip">
+    <button class="gps-btn start" onclick="startTracking()">▶ Start Trek</button>
+    <button class="gps-btn stop"  onclick="endTrek()">⛔ Stop</button>
+    <div id="liveStats">GPS pronto</div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <input id="search" placeholder="🔍 Cerca trek…">
+    <select id="zona">
+      <option value="">Tutte le zone</option>
+      <option>Garda Trentino</option>
+      <option>Monte Baldo</option>
+      <option>Brenta</option>
+      <option>Bondone</option>
+      <option>Pasubio</option>
+      <option>Lessinia</option>
+      <option>Lagorai</option>
+      <option>Adamello</option>
+      <option>Valle di Ledro</option>
+      <option>Valle dei Laghi</option>
+      <option>Cavedine</option>
+      <option>Fiavè</option>
+    </select>
+    <select id="difficolta">
+      <option value="">Tutte difficoltà</option>
+      <option value="T">T – Turistico</option>
+      <option value="E">E – Escursionistico</option>
+      <option value="EE">EE – Esperti</option>
+    </select>
+    <select id="dislivello">
+      <option value="">Tutti i dislivelli</option>
+      <option value="0-400">fino a 400 m</option>
+      <option value="400-700">400–700 m</option>
+      <option value="700-1000">700–1000 m</option>
+      <option value="1000-1400">1000–1400 m</option>
+      <option value="1400-3000">oltre 1400 m</option>
+    </select>
+    <select id="filtroStato">
+      <option value="">Tutti</option>
+      <option value="da-fare">Da fare</option>
+      <option value="fatti">Completati</option>
+      <option value="preferiti">Preferiti</option>
+    </select>
+    <select id="sort">
+      <option value="asc">D+ crescente</option>
+      <option value="desc">D+ decrescente</option>
+      <option value="km-asc">Km crescente</option>
+    </select>
+  </div>
+
+  <!-- CARDS -->
+  <div id="cards" class="cards"></div>
+
+</div>
+
+<!-- MODAL DETTAGLIO -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h2 id="mTitle"></h2>
+      <div class="modal-zona" id="mZona"></div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-metrics" id="mMetrics"></div>
+      <div id="modalMap"></div>
+      <div class="modal-section">
+        <h4>📍 Il percorso</h4>
+        <p id="mDesc"></p>
+      </div>
+      <div class="modal-section">
+        <h4>🗺 Tappe principali</h4>
+        <ul class="waypoints" id="mWaypoints"></ul>
+      </div>
+      <div class="modal-section">
+        <h4>💡 Consigli pratici</h4>
+        <ul class="tips" id="mTips"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="installBtn">📲 Installa app</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATABASE TREKKING (50 itinerari)
+// Campi: nome, zona, dislivello, km, tempo, quota, difficolta,
+//        auto, tag, lat, lng (punto di partenza),
+//        desc (descrizione percorso),
+//        waypoints (array tappe),
+//        tips (array consigli)
+// ═══════════════════════════════════════════════════════════════════
+const trekking = [
+
+  // ── FACILISSIMI / PASSEGGIATE ──────────────────────────────────
+  {
+    nome:"Lago di Cavedine e rive",
+    zona:"Cavedine", dislivello:80, km:5, tempo:"1h 30", quota:247, difficolta:"T", auto:"15 min",
+    lat:46.005, lng:10.965,
+    tag:["famiglia","pianeggiante","lago"],
+    desc:"Giro pianeggiante intorno al lago di Cavedine, uno dei più pittoreschi della Valle dei Laghi. Percorso su sterrato e asfalto, adatto a tutti. Panorama sul Bondone e sulle Dolomiti del Brenta.",
+    waypoints:["Parcheggio Lago di Cavedine","Riva nord — spiaggia ghiaiosa","Borgo di Cavedine (breve salita)","Rientro in riva sud"],
+    tips:["Portare acqua, nessuna fonte sul percorso","Ottimo dopo pioggia perché asfalto e sterrato compatto","Ideale in primavera e autunno"]
+  },
+  {
+    nome:"Cascate di Varone",
+    zona:"Garda Trentino", dislivello:120, km:3.5, tempo:"1h 15", quota:320, difficolta:"T", auto:"20 min",
+    lat:45.898, lng:10.843,
+    tag:["famiglia","natura","facile"],
+    desc:"Breve ma spettacolare percorso che porta alle cascate di Varone, dove il torrente Magnone precipita in una gola calcarea. Parte del percorso attraversa una galleria naturale. Imperdibile in primavera con le acque alte.",
+    waypoints:["Parcheggio Varone","Ingresso gola (biglietto)","Piattaforma inferiore — vista frontale cascata","Piattaforma superiore — vista dall'alto","Ritorno"],
+    tips:["Portare k-way leggero: nebbia d'acqua costante","Orari di apertura: verificare in stagione","Ottimo per bambini dai 4 anni in su"]
+  },
+  {
+    nome:"Sentiero del Ponale",
+    zona:"Garda Trentino", dislivello:200, km:9, tempo:"2h 30", quota:400, difficolta:"T", auto:"25 min",
+    lat:45.887, lng:10.838,
+    tag:["panoramico","lago","facile","bici"],
+    desc:"L'antica strada militare scolpita nella roccia sopra Riva del Garda. Percorso quasi pianeggiante, su carrareccia lastricata con vista mozzafiato sul Lago di Garda. Meta: Lago di Ledro. Possibile anche in mountain bike.",
+    waypoints:["Riva del Garda, ex porto","Primo tunnel panoramico","Punto panoramico su Riva","Belvedere quota 400 m","Bivio per Ledro — eventuale continuazione","Ritorno"],
+    tips:["Sera: tramonto spettacolare, portare torcia per il rientro","Attenzione ai ciclisti in discesa","Percorribile tutto l'anno salvo neve"]
+  },
+  {
+    nome:"Lago di Loppio",
+    zona:"Garda Trentino", dislivello:150, km:5, tempo:"1h 30", quota:240, difficolta:"T", auto:"20 min",
+    lat:45.845, lng:10.895,
+    tag:["natura","lago","famiglia","fiori"],
+    desc:"Giro dell'antico lago di Loppio, oggi palude e oasi naturalistica WWF. Segnaletica chiara, terreno semplice. In primavera fiorisce la flora acquatica. Birdwatching ottimo.",
+    waypoints:["Parcheggio Mori","Inizio sentiero oasi","Osservatorio uccelli","Giro perimetrale nord","Ritorno"],
+    tips:["Portare binocolo per birdwatching","Zecche possibili: scarpe chiuse e pantaloni lunghi in primavera","Non raccogliere fiori: area protetta"]
+  },
+  {
+    nome:"Ciclopista del Garda da Riva a Torbole",
+    zona:"Garda Trentino", dislivello:30, km:7, tempo:"1h 45", quota:80, difficolta:"T", auto:"5 min",
+    lat:45.886, lng:10.839,
+    tag:["pianeggiante","lago","passeggiata"],
+    desc:"Percorso ciclopedonale lungo le sponde del Garda tra Riva e Torbole. Quasi completamente pianeggiante, alcuni tratti in galleria scavata nella roccia. Vista continua sul lago con le vele dei surfisti.",
+    waypoints:["Riva del Garda centro","Tunnel lago (con illuminazione)","Spiaggia degli ulivi","Torbole — porto e rientro in bus o a piedi"],
+    tips:["Trafficato in luglio-agosto: partire la mattina","Bus di ritorno disponibile da Torbole","Ottimo in qualsiasi stagione"]
+  },
+  {
+    nome:"Fiavè e torbiere",
+    zona:"Fiavè", dislivello:100, km:6, tempo:"1h 45", quota:660, difficolta:"T", auto:"30 min",
+    lat:46.005, lng:10.843,
+    tag:["natura","torbiera","archeologia","famiglia"],
+    desc:"Percorso pianeggiante attorno alle torbiere di Fiavè, sito UNESCO con insediamenti palafitticoli dell'età del Bronzo. Pannelli informativi lungo il percorso. Ottimo per famiglie con bambini curiosi.",
+    waypoints:["Parcheggio Fiavè","Museo delle Palafitte (facoltativo)","Percorso torbiera nord","Osservatorio","Rientro al paese"],
+    tips:["Museo aperto da aprile a ottobre","Portare repellente in estate (area umida)","Ottimo in primavera: flora tipica delle torbiere"]
+  },
+
+  // ── FACILI (E) ────────────────────────────────────────────────
+  {
+    nome:"Monte Brento da San Giovanni",
+    zona:"Garda Trentino", dislivello:900, km:11, tempo:"4h 30", quota:1544, difficolta:"E", auto:"15 min",
+    lat:46.006, lng:10.935,
+    tag:["vicino casa","salita continua","allenamento"],
+    desc:"Classico allenamento da Dro. Si parte da San Giovanni e si risale il ripido versante nord del Monte Brento, meta popolare per i base-jumper. Sentiero ben segnato, salita continua in bosco poi su dorsale aperta. Vista panoramica su tutta la Valle dell'Adige e il Lago di Garda.",
+    waypoints:["San Giovanni di Dro, parcheggio","Bivio segnavia CAI 407","Uscita dal bosco — primo belvedere quota 900 m","Cresta aperta","Vetta Monte Brento 1544 m","Rientro stesso percorso"],
+    tips:["Partire presto in estate: nessuna ombra in cima","Attenzione ai parapendisti in decollo","D+ impegnativo: buona scelta per allenamento Manaslu"]
+  },
+  {
+    nome:"Cima Capi e Punta Larici",
+    zona:"Garda Trentino", dislivello:700, km:12, tempo:"4h", quota:907, difficolta:"E", auto:"35 min",
+    lat:45.829, lng:10.820,
+    tag:["recupero","panoramico","lago"],
+    desc:"Percorso ad anello sopra Malcesine con vista eccezionale sul Garda. Si sale a Cima Capi e poi si traversa a Punta Larici, tra distese di eriche e ginepri nani. Rientro in pineta.",
+    waypoints:["Malcesine, parcheggio Nord","Segnavia 16","Cima Capi 907 m — vista Garda","Traversata cresta","Punta Larici","Rientro in pineta a Malcesine"],
+    tips:["Evitare con vento forte: cresta esposta","Ottimo percorso di recupero dopo uscite impegnative","Portare acqua per almeno 4 ore"]
+  },
+  {
+    nome:"Monte Casale da Comano",
+    zona:"Garda Trentino", dislivello:950, km:14, tempo:"5h", quota:1632, difficolta:"E", auto:"35 min",
+    lat:46.011, lng:10.908,
+    tag:["primavera","allenamento","fiori"],
+    desc:"Salita al Monte Casale dalla stazione termale di Comano Terme. Sentiero attraverso boschi di faggio e prati fioriti. Meta: anticima con vista sulle Dolomiti del Brenta e la Valle del Sarca.",
+    waypoints:["Comano Terme, piazzale terme","Segnavia 432","Malga Flavona","Cresta nord Monte Casale","Vetta 1632 m","Discesa via ferrata (facoltativa) o stesso percorso"],
+    tips:["Giugno: fioritura spettacolare","Malga Flavona: possibile ristoro in stagione","Via ferrata bassa all'uscita: attrezzatura opzionale"]
+  },
+  {
+    nome:"Lago di Ledro anello",
+    zona:"Valle di Ledro", dislivello:300, km:12, tempo:"3h", quota:660, difficolta:"T", auto:"35 min",
+    lat:45.875, lng:10.748,
+    tag:["lago","famiglia","panoramico","facile"],
+    desc:"Giro completo del Lago di Ledro seguendo il percorso attrezzato intorno alle rive. Alcuni brevi saliscendi, parte su sentiero e parte su stradina. Viste costanti sul lago e sui villaggi lacustri.",
+    waypoints:["Pieve di Ledro, lungofiume","Riva nord sentiero CAI","Molina di Ledro","Spiaggia est","Ritorno a Pieve"],
+    tips:["Ristoranti a Molina a metà percorso","Nuoto possibile in estate nelle spiagge","Ottimo giro a piedi o in mountain bike"]
+  },
+  {
+    nome:"Monte Stivo da Malga Campo",
+    zona:"Garda Trentino", dislivello:700, km:8.5, tempo:"4h", quota:2059, difficolta:"E", auto:"25 min",
+    lat:45.950, lng:10.893,
+    tag:["inizio stagione","salita continua","allenamento"],
+    desc:"La via più breve e diretta allo Stivo. Si parte da Malga Campo (raggiungibile in auto) e si risale per dorsale aperta fino alla grande croce di vetta. Sentiero privo di difficoltà tecniche ma con dislivello costante.",
+    waypoints:["Malga Campo, parcheggio","Sentiero CAI 606","Bivio Rifugio Altissimo","Dorsale aperta con vista 360°","Croce di vetta Monte Stivo 2059 m"],
+    tips:["In luglio-agosto: partire entro le 7 per evitare temporali","Rifugio Stivo in vetta: ottima polenta","Ottimo come primo 2000 m della stagione"]
+  },
+  {
+    nome:"Monte Stivo da Santa Barbara",
+    zona:"Garda Trentino", dislivello:850, km:12, tempo:"5h", quota:2059, difficolta:"E", auto:"30 min",
+    lat:45.939, lng:10.881,
+    tag:["allenamento","Manaslu base","lungo"],
+    desc:"Variante lunga dello Stivo, dalla cappelletta di Santa Barbara. Più impegnativa e solitaria rispetto alla via da Malga Campo. Ottimo allenamento per la continuità della salita.",
+    waypoints:["Santa Barbara, piccolo parcheggio","Segnavia CAI 606b","Bosco di faggi","Alpe di Stivo","Rifugio Stivo","Croce di vetta 2059 m"],
+    tips:["Meno frequentato della via da Malga Campo","Portare pranzo al sacco: nessun ristoro fino alla vetta","Neve possibile sopra 1800 m fino a maggio"]
+  },
+  {
+    nome:"Lago di Tenno e Canale",
+    zona:"Garda Trentino", dislivello:250, km:7, tempo:"2h", quota:570, difficolta:"T", auto:"20 min",
+    lat:45.921, lng:10.813,
+    tag:["lago","famiglia","panoramico","borgo"],
+    desc:"Percorso ad anello tra il suggestivo Lago di Tenno (dal colore turchese) e il borgo medievale di Canale, uno dei più belli del Trentino. Terreno semplice, adatto a tutte le età.",
+    waypoints:["Parcheggio lago di Tenno","Riva nord del lago","Borgata Canale (borgo medievale)","Belvedere sul Garda","Rientro"],
+    tips:["Canale: borgo-gioiello, non perdere i carruggi","Lago: acque turchesi, balneazione in estate","Ottimo in primavera e autunno"]
+  },
+  {
+    nome:"Val di Gresta traversata alta",
+    zona:"Garda Trentino", dislivello:1000, km:18, tempo:"5h 30", quota:1500, difficolta:"E", auto:"40 min",
+    lat:45.856, lng:10.884,
+    tag:["vallone lungo","resistenza","erbe aromatiche"],
+    desc:"Traversata del crinale della Val di Gresta, la 'valle biologica' del Trentino famosa per la coltivazione di erbe aromatiche. Lungo percorso di cresta con continui saliscendi. Vista sul Garda e sulla Vallagarina.",
+    waypoints:["Ronzo-Chienis, parcheggio","Segnavia 647","Malga Vignola","Crinale quota 1400 m","Monte Giustino 1501 m","Discesa a Mori"],
+    tips:["Percorso di resistenza: partire presto","Portare acqua abbondante, poche fonti","Ottimo in giugno con le erbe in fioritura"]
+  },
+  {
+    nome:"Monte Bondone da Vaneze",
+    zona:"Bondone", dislivello:850, km:13, tempo:"5h", quota:2180, difficolta:"E", auto:"45 min",
+    lat:46.003, lng:11.031,
+    tag:["estate","quota","panoramico"],
+    desc:"Salita al Monte Bondone dalla frazione di Vaneze, via classica per i trentini. Bosco di abeti, poi pascoli aperti e infine la vetta con il suo Giardino Botanico Alpino. Vista su Trento, le Dolomiti e l'Adamello.",
+    waypoints:["Vaneze, parcheggio","Segnavia 625","Dosso del Rover","Rifugio Monte Bondone","Cima Palon 2180 m — punto panoramico"],
+    tips:["Giardino Botanico Alpino: aperto in stagione","Rifugio Bondone: ristoro garantito","Maggio-giugno: possibili residui di neve"]
+  },
+  {
+    nome:"Monte Bondone traversata",
+    zona:"Bondone", dislivello:1200, km:20, tempo:"6h 30", quota:2180, difficolta:"E", auto:"40 min",
+    lat:46.003, lng:11.031,
+    tag:["casa base","allenamento continuo","lungo"],
+    desc:"Traversata completa del massiccio del Bondone, toccando le tre cime: Doss d'Abramo, Dos Casét, Cima Palon. Gita lunga e varia, con saliscendi continui e panorami su 360°.",
+    waypoints:["Vigolo Baselga, parcheggio","Doss d'Abramo 1822 m","Dos Casét 2065 m","Cima Palon 2180 m","Discesa a Vason o rientro"],
+    tips:["Necessario essere in buona forma","Bus di rientro da Vason a Trento disponibile in stagione","Ottima preparazione per uscite multi-giornaliere"]
+  },
+  {
+    nome:"Giro delle malghe in Valle di Ledro",
+    zona:"Valle di Ledro", dislivello:600, km:14, tempo:"4h", quota:1600, difficolta:"E", auto:"40 min",
+    lat:45.887, lng:10.730,
+    tag:["malghe","pascoli","famiglie avanzate","mucche"],
+    desc:"Anello tra le malghe dell'altopiano di Ledro. Dopo i boschi si apre su un pianoro incredibile con mucche al pascolo e vista sulle Dolomiti di Brenta. Ottimo per chi inizia a fare gite in quota.",
+    waypoints:["Molina di Ledro","Bosco sentiero 4","Malga Crap","Malga Palù","Malga Trat","Discesa al lago"],
+    tips:["In malga si può acquistare formaggi e burro","Portare k-way: zona frequente nebbia","Ottimo in luglio-agosto"]
+  },
+  {
+    nome:"Corno d'Aquilio da Fosse",
+    zona:"Lessinia", dislivello:850, km:12, tempo:"4h 30", quota:1545, difficolta:"E", auto:"1h 15",
+    lat:45.691, lng:11.010,
+    tag:["facile medio","recupero","carsismo"],
+    desc:"Salita al Corno d'Aquilio attraverso l'altopiano carsico della Lessinia. Paesaggio lunare con doline, fossili marini affioranti e pascoli intensi. Meta tranquilla e poco affollata.",
+    waypoints:["Fosse di Breonio, parcheggio","Sentiero 130","Altopiano carsico — doline","Rifugio Podestaria","Corno d'Aquilio 1545 m"],
+    tips:["Lessinia: ricca di fossili — non raccogliere","Rifugio Podestaria: piatti tipici veronesi","Ottimo in autunno: funghi e colori"]
+  },
+  {
+    nome:"Monte Zugna da Brentonico",
+    zona:"Lessinia", dislivello:900, km:15, tempo:"5h", quota:1865, difficolta:"E", auto:"50 min",
+    lat:45.779, lng:10.976,
+    tag:["resistenza","colline lunghe","bosco"],
+    desc:"Lunga salita al Monte Zugna dall'abitato di Brentonico. Percorso vario: bosco di faggi, poi prati e infine la vetta panoramica. Ottimo per costruire la resistenza prima delle uscite più impegnative.",
+    waypoints:["Brentonico, piazza del paese","Segnavia 305","Malga Zugna bassa","Malga Zugna alta","Monte Zugna 1865 m — croce"],
+    tips:["In primavera controllare permesso transito (caccia)","Portare pranzo: no rifugi in vetta","Vista su Rovereto, Vallagarina e Garda"]
+  },
+  {
+    nome:"Doss Trento e Monte Marzola",
+    zona:"Bondone", dislivello:900, km:13, tempo:"4h 30", quota:1738, difficolta:"E", auto:"20 min",
+    lat:46.075, lng:11.092,
+    tag:["ripetute salita","vicino casa","allenamento"],
+    desc:"Uscita di allenamento sulle colline immediate di Trento. Dal Doss Trento (museo del MUSE) si sale a Monte Marzola seguendo sentieri CAI ben segnati. Ottimo per uscite infrasettimanali.",
+    waypoints:["MUSE Trento, parcheggio","Doss Trento 304 m","Segnavia 406","Bosco di roverelle","Monte Marzola 1738 m"],
+    tips:["Comodo da Trento anche in bus","Ottimo per ripetute: scendi e risali","Attenzione ai cacciatori in autunno"]
+  },
+  {
+    nome:"Cima d'Uomo da Rovereto",
+    zona:"Lessinia", dislivello:1000, km:16, tempo:"5h 30", quota:1610, difficolta:"E", auto:"40 min",
+    lat:45.889, lng:11.040,
+    tag:["allenamento","vicino casa","bosco lungo"],
+    desc:"Dal centro di Rovereto si sale tra vigneti e boschi fino alla Cima d'Uomo. Percorso lungo e progressivo, ottimo per allenamenti di resistenza. Vista sull'arco alpino e sulla Vallagarina.",
+    waypoints:["Rovereto, piazza Rosmini","Segnavia 641","Valmorbia","Monte Moregon","Cima d'Uomo 1610 m"],
+    tips:["Possibile parcheggiare a Valmorbia e accorciare","Portare acqua: poche fonti","Autunno: spettacolari colori del bosco"]
+  },
+  {
+    nome:"Monte Altissimo di Nago da San Giacomo",
+    zona:"Monte Baldo", dislivello:1050, km:15, tempo:"6h", quota:2079, difficolta:"E", auto:"30 min",
+    lat:45.856, lng:10.879,
+    tag:["resistenza","ottimo per agosto","panoramico"],
+    desc:"Salita all'Altissimo dalla cappella di San Giacomo sopra Nago. Percorso vario con tratti in bosco e lunghi tratti di cresta aperta. La vetta offre uno dei panorami più spettacolari sul Lago di Garda.",
+    waypoints:["San Giacomo di Nago, parcheggio","Segnavia 651","Bosco di carpini","Cresta aperta con vista Garda","Rifugio Altissimo di Nago","Vetta 2079 m"],
+    tips:["Rifugio in vetta: pernottamento possibile","Tramonto spettacolare: un'esperienza unica","Vento forte sulla cresta: portare giacca a vento"]
+  },
+  {
+    nome:"Monte Altissimo da Navene",
+    zona:"Monte Baldo", dislivello:1400, km:18, tempo:"7h", quota:2079, difficolta:"EE", auto:"45 min",
+    lat:45.786, lng:10.796,
+    tag:["Manaslu specifico","zaino test","lungo"],
+    desc:"Versante est del Monte Altissimo da Navene, sul Lago di Garda. Salita tecnica e lunga su sentiero EE, con tratti esposti su roccia. Ottimo per testare zaino pesante e resistenza in vista del Manaslu.",
+    waypoints:["Navene (Malcesine)","Sentiero 31 verso nord","Passaggio esposto quota 1400 m","Cresta di collegamento","Monte Altissimo 2079 m","Discesa via nord a San Giacomo (navetta)"],
+    tips:["Richiedere navetta anticipata","Zaino test: 8-10 kg da aggiungere","EE: attenzione ai tratti esposti con pioggia"]
+  },
+  {
+    nome:"Cima Valdritta da Prada",
+    zona:"Monte Baldo", dislivello:1200, km:17, tempo:"7h", quota:2218, difficolta:"E", auto:"55 min",
+    lat:45.736, lng:10.795,
+    tag:["lungo","quota","Baldo nord"],
+    desc:"La Cima Valdritta è il punto più alto del Monte Baldo. Da Prada si percorre la lunga dorsale settentrionale del massiccio con viste costanti sul Garda e sulle Alpi. Punto di arrivo del trekking Baldo nord-sud.",
+    waypoints:["Prada Alta (Brenzone), parcheggio","Seggiovia alternativa (facoltativa)","Sentiero 4 di cresta","Bocca Tratto Spino","Cima Valdritta 2218 m — punto più alto del Baldo"],
+    tips:["Seggiovia: risparmia 600 m D+, utile al ritorno","Attenzione alla lunghezza: partire alle 6","Ottimo in settembre con colori caldi"]
+  },
+  {
+    nome:"Sentiero della Pace Monte Baldo",
+    zona:"Monte Baldo", dislivello:900, km:16, tempo:"5h", quota:2000, difficolta:"E", auto:"50 min",
+    lat:45.756, lng:10.800,
+    tag:["storico","cammino veloce","prima guerra"],
+    desc:"Percorso sul Sentiero della Pace, che ricalca le linee austro-italiane della Prima Guerra Mondiale. Trinceee, gallerie, resti storici lungo tutto il percorso. Vista sul Garda e sulla pianura veneta.",
+    waypoints:["Ferrara di Monte Baldo","Trincerone segnavia","Quota 1800: prima galleria","Postazione sommitale","Monte Baldo 2000 m — croce"],
+    tips:["Portare torcia per le gallerie","Rispettare i resti storici: nessuna rimozione","Ottimo in estate con guida storica"]
+  },
+  {
+    nome:"Monte Baldo traversata nord-sud",
+    zona:"Monte Baldo", dislivello:1800, km:28, tempo:"9h", quota:2218, difficolta:"EE", auto:"1h",
+    lat:45.786, lng:10.796,
+    tag:["simulazione Manaslu","lungo","epico"],
+    desc:"La traversata completa del Monte Baldo da Navene a Ferrara di Monte Baldo. Giornata lunghissima sull'intera cresta del massiccio. La migliore simulazione Manaslu disponibile sotto casa. Richiede navetta o seconda auto.",
+    waypoints:["Navene, punto nord","Cresta est — sentiero 31","Monte Altissimo 2079 m","Bocca Tratto Spino","Cima Valdritta 2218 m","Discesa a Ferrara di Monte Baldo"],
+    tips:["Organizzare navetta anticipatamente","Partenza alle 5:30 per chiudere in luce","Portare 2.5 L acqua e pranzo completo","Scarpe impermeabili: rugiada mattutina abbondante"]
+  },
+  {
+    nome:"Monte Stivo + cresta integrale",
+    zona:"Garda Trentino", dislivello:1200, km:15, tempo:"6h", quota:2059, difficolta:"EE", auto:"25 min",
+    lat:45.950, lng:10.893,
+    tag:["ripetuta salita","Manaslu base","tecnico"],
+    desc:"Variante impegnativa dello Stivo che include la traversata della cresta integrale. Tratti esposti richiedono piede fermo. Ottima preparazione tecnica per il Manaslu.",
+    waypoints:["Santa Barbara","Sentiero CAI 606","Monte Stivo 2059 m","Cresta est (esposizione)","Bocchetta dei Servi","Discesa a Malga Campo"],
+    tips:["Non per chi soffre di vertigini","Ottimo con corda e imbragatura da ferrata","Cresta bagnata dopo pioggia: pericolosa"]
+  },
+  {
+    nome:"Rifugio Brentei da Vallesinella",
+    zona:"Brenta", dislivello:900, km:12, tempo:"4h 30", quota:2182, difficolta:"E", auto:"1h 15",
+    lat:46.170, lng:10.907,
+    tag:["base Brenta","volume","Dolomiti"],
+    desc:"Porta d'accesso al cuore del Gruppo di Brenta. Da Vallesinella si risale la Val Brenta tra cascate e boschi di larice fino al Rifugio Brentei, circondato dai campanili dolomitici. Punto base per le vie ferrate.",
+    waypoints:["Vallesinella (Madonna di Campiglio)","Cascata di Vallesinella","Rifugio Casinei","Val Brenta alta","Rifugio Brentei 2182 m"],
+    tips:["Parcheggio Vallesinella: raggiungibile in navetta da Campiglio","Rifugio Brentei: prenotare il pernottamento in estate","Partenza ideale per ferrate Brenta il giorno dopo"]
+  },
+  {
+    nome:"Rifugio Tuckett da Vallesinella",
+    zona:"Brenta", dislivello:800, km:10, tempo:"4h", quota:2272, difficolta:"E", auto:"1h 15",
+    lat:46.169, lng:10.912,
+    tag:["recupero attivo","tecnica","Dolomiti"],
+    desc:"Alternativa al Brentei, più panoramica. Il Rifugio Tuckett sorge su un terrazzo panoramico con vista sui Campanili di Brenta. Sentiero meno frequentato ma più aperto.",
+    waypoints:["Vallesinella","Sentiero 318","Cascate alte","Conca superiore","Rifugio Tuckett-Sella 2272 m"],
+    tips:["Ottimo per acclimatamento quota Brenta","Rifugio: cucina eccellente","Possibile combinare con ferrata Bocchette il giorno dopo"]
+  },
+  {
+    nome:"Giro dei 5 Laghi Madonna di Campiglio",
+    zona:"Brenta", dislivello:600, km:14, tempo:"4h 30", quota:2650, difficolta:"E", auto:"1h 15",
+    lat:46.229, lng:10.820,
+    tag:["cardio","giornata facile","laghi alpini"],
+    desc:"Classico anello in quota tra i laghi alpini sopra Madonna di Campiglio. Cinque specchi d'acqua incastonati tra prati e nevai residui. Percorso più facile del Brenta ma già in quota.",
+    waypoints:["Madonna di Campiglio, piazza Righi","Seggiovia Cinque Laghi (facoltativa)","Lago Ritòrt","Lago Serodoli","Lago Gelato","Lago Nambino","Rientro a Campiglio"],
+    tips:["Usare la seggiovia solo all'andata: risparmia 400 m","Luglio: ancora possibili nevai — bastoncini utili","Ottimo percorso per la prima uscita in quota della stagione"]
+  },
+  {
+    nome:"Cima Tosa da Rifugio Brentei",
+    zona:"Brenta", dislivello:1400, km:16, tempo:"7h", quota:3173, difficolta:"EE", auto:"1h 15",
+    lat:46.166, lng:10.900,
+    tag:["alta quota","Manaslu training","impegnativo"],
+    desc:"La vetta più alta del Gruppo di Brenta. Dal Rifugio Brentei si attraversa il Bocchette Alte e si raggiunge la Cima Tosa. Tratti attrezzati, terreno alpinistico. Imprescindibile per la preparazione al Manaslu.",
+    waypoints:["Rifugio Brentei 2182 m (pernottamento)","Bocca di Brenta","Sentiero Bocchette Alte (ferrata)","Cima Brenta 3150 m (variante)","Cima Tosa 3173 m","Discesa via Rifugio Tosa-Pedrotti"],
+    tips:["Pernottare al Brentei: partenza alle 6","Casco e imbragatura obbligatori","Meteo: controllare tassativamente la sera prima","Livello: esperienza ferrata necessaria"]
+  },
+  {
+    nome:"Lagorai: Cima d'Asta da Malga Sorgazza",
+    zona:"Lagorai", dislivello:1450, km:17, tempo:"7h", quota:2847, difficolta:"EE", auto:"1h 30",
+    lat:46.148, lng:11.620,
+    tag:["selvaggio","Manaslu vibe","lungo"],
+    desc:"La cima più alta del Lagorai, in uno degli angoli più selvaggi del Trentino. Ambiente di alta montagna remota, graniti e laghi glaciali. Atmosfera simile all'Himalaya per isolamento e paesaggio.",
+    waypoints:["Malga Sorgazza","Bivio segnavia 372","Rifugio Ottone Brentari","Lago delle Buse","Cima d'Asta 2847 m — croce e Madonnina"],
+    tips:["Rifugio Brentari: unico appoggio — prenotare","Nessun segnale cellulare: portare carta topografica","Bivacco di emergenza sul percorso"]
+  },
+  {
+    nome:"Lagorai: Lago di Caldenave + Rifugio",
+    zona:"Lagorai", dislivello:900, km:14, tempo:"5h", quota:2300, difficolta:"E", auto:"1h 20",
+    lat:46.183, lng:11.549,
+    tag:["tecnico","resistenza","laghi alpini"],
+    desc:"Percorso nell'entroterra del Lagorai tra laghi glaciali e pascoli remoti. Ambiente incontaminato, senza impianti né folla. Ottimo per costruire confidenza con percorsi solitari e terreno vario.",
+    waypoints:["Passo Manghen, parcheggio","Sentiero 327","Lago di Caldenave","Rifugio Caldenave","Lago Brutto","Rientro al passo"],
+    tips:["Aprile-maggio: ancora nevicato sopra 1800 m","Estate: tempeste pomeridiane rapide — partire presto","Nessun bar o fontana: autonomia totale"]
+  },
+  {
+    nome:"Val di Fiemme: Cornon da Pampeago",
+    zona:"Lagorai", dislivello:800, km:11, tempo:"4h", quota:2189, difficolta:"E", auto:"1h 20",
+    lat:46.257, lng:11.387,
+    tag:["veloce","salita continua","pista sci estate"],
+    desc:"Salita rapida e continua da Pampeago (Val di Fiemme) al Cornon. Parte su pista da sci, poi sentiero in cresta con vista sulle Pale di San Martino e sulla catena del Lagorai.",
+    waypoints:["Pampeago, parcheggio impianti","Pista Cornon (estate: prato)","Bivio sentiero CAI","Cresta finale","Monte Cornon 2189 m"],
+    tips:["Gita veloce: ideale se si ha solo mezza giornata","Apertura impianti in estate (facoltativa)","Ottimo in agosto: fresco e panoramico"]
+  },
+  {
+    nome:"Strada delle 52 Gallerie (Pasubio)",
+    zona:"Pasubio", dislivello:850, km:12, tempo:"5h", quota:2233, difficolta:"E", auto:"1h 20",
+    lat:45.741, lng:11.194,
+    tag:["Manaslu specifico","endurance mentale","storico"],
+    desc:"Una delle escursioni più emozionanti del Nordest: la Strada delle 52 Gallerie è un capolavoro di ingegneria militare della Prima Guerra Mondiale. Cinquantadue gallerie scavate nella roccia del Pasubio permettono di salire in sicurezza durante i bombardamenti. Oggi è un percorso escursionistico unico al mondo.",
+    waypoints:["Bocchetta Campiglia, parcheggio","Prima galleria — accendere torcia","Gallerie 1-20: sezione bassa","Gallerie 21-35: sezione media con viste","Gallerie 36-52: sezione alta","Strada degli Eroi — uscita a Quota 2233 m"],
+    tips:["Torcia potente OBBLIGATORIA: alcune gallerie lunghe 300 m","Casco utile: soffitti bassi in alcune gallerie","Aperta da giugno a ottobre (neve)","Calza bene: quota alta, vento teso in uscita"]
+  },
+  {
+    nome:"Cima Palon da Pian delle Fugazze",
+    zona:"Pasubio", dislivello:1100, km:14, tempo:"6h", quota:2232, difficolta:"E", auto:"1h 20",
+    lat:45.760, lng:11.186,
+    tag:["salita continua","allenamento serio","guerra"],
+    desc:"Salita alla Cima Palon del Pasubio dal Pian delle Fugazze. Percorso su Strada degli Eroi, con resti di trincee, osservatori e caverne militari. Ambiente selvaggio e commovente.",
+    waypoints:["Pian delle Fugazze, parcheggio","Strada degli Eroi","Ossario del Pasubio (visita)","Dente Italiano","Dente Austriaco","Cima Palon 2232 m"],
+    tips:["Ossario: momento di raccoglimento consigliato","Portare k-way: zona molto ventosa","Salita lunga: iniziare entro le 8"]
+  },
+  {
+    nome:"Adamello: Rifugio Mandrone da Val Genova",
+    zona:"Adamello", dislivello:1000, km:14, tempo:"5h", quota:2442, difficolta:"E", auto:"1h 30",
+    lat:46.199, lng:10.659,
+    tag:["ghiacciaio","resistenza","cascate"],
+    desc:"La Val Genova è una delle più belle valli alpine d'Italia. La strada è chiusa al traffico privato ma percorribile a piedi o in navetta. Si arriva al Rifugio Mandrone con vista frontale sul ghiacciaio dell'Adamello.",
+    waypoints:["Carisolo, parcheggio navette","Navetta (facoltativa) a Fontanedo","Cascata di Nardis (deviazione)","Cascata di Mezzo","Rifugio Stella Alpina","Rifugio Mandrone 2442 m — ghiacciaio"],
+    tips:["Navetta: risparmia 7 km A/R","Cascata di Nardis: 130 m di altezza — imperdibile","Ghiacciaio in ritirata: portare occhiali da sole"]
+  },
+  {
+    nome:"Adamello: Rifugio Garibaldi",
+    zona:"Adamello", dislivello:1200, km:15, tempo:"6h", quota:2550, difficolta:"E", auto:"1h 30",
+    lat:46.228, lng:10.538,
+    tag:["quota","lungo","lago alpino"],
+    desc:"Salita al Rifugio Garibaldi con vista sul Lago Benedetto e sul ghiacciaio dell'Adamello. Percorso impegnativo ma ben segnato. Ambiente di alta montagna con quota considerevole.",
+    waypoints:["Passo del Tonale (Vermiglio)","Seggiovia facoltativa","Sentiero CAI per Rifugio Garibaldi","Lago Benedetto 2500 m","Rifugio Garibaldi 2550 m"],
+    tips:["Partire da Tonale in quota: vantaggio di 600 m","In settembre: nevicata precoce possibile","Rifugio: prenotare obbligatoriamente"]
+  },
+  {
+    nome:"Cima Presanella da Val Nambrone",
+    zona:"Adamello", dislivello:1600, km:18, tempo:"8h", quota:3558, difficolta:"EE", auto:"1h 30",
+    lat:46.218, lng:10.693,
+    tag:["alta quota","test finale","Manaslu prep"],
+    desc:"La Presanella è la vetta più alta del Trentino fuori dal Gruppo Ortles-Cevedale. Richiede equipaggiamento da ghiacciaio (piccozza, ramponi) e esperienza alpinistica. La gita-test definitiva prima del Manaslu.",
+    waypoints:["Val Nambrone, rifugio notte","Rifugio Nambrone (pernottamento)","Ghiacciaio Presanella","Cresta sommitale","Cima Presanella 3558 m"],
+    tips:["OBBLIGATORIO: piccozza, ramponi, corda","Guida alpina raccomandata per la prima volta","Meteo: finestra stabile di 2 giorni necessaria","Partenza in cordata alle 4:30"]
+  },
+  {
+    nome:"Bondone: giro completo delle tre cime",
+    zona:"Bondone", dislivello:1100, km:18, tempo:"6h", quota:2090, difficolta:"E", auto:"40 min",
+    lat:46.003, lng:11.031,
+    tag:["casa base","resistenza","panoramico"],
+    desc:"Il giro completo del massiccio del Bondone, toccando Doss d'Abramo, Dos Casét e Cima Palon. Più lungo della traversata, include un anello completo con rientro al punto di partenza.",
+    waypoints:["Vason di Bondone","Dos Casét 2065 m","Rifugio Bondone","Cima Palon 2180 m","Doss d'Abramo 1822 m","Rientro a Vason"],
+    tips:["Utile nei weekend per evitare la doppia auto","Rifugio Bondone: punto di ristoro intermedio","Percorribile anche in MTB in parte"]
+  },
+  {
+    nome:"Monte Baldo: sentiero delle creste integrale",
+    zona:"Monte Baldo", dislivello:1700, km:26, tempo:"8h 30", quota:2218, difficolta:"EE", auto:"1h",
+    lat:45.756, lng:10.800,
+    tag:["simulazione Manaslu","top training","epico"],
+    desc:"La traversata integrale della cresta del Monte Baldo da San Zeno di Montagna fino a Brenzone. Giornata epica con D+ paragonabile alle tappe del Manaslu. Terreno misto: sentiero, cresta esposta, tracce di bestiame.",
+    waypoints:["San Zeno di Montagna","Cresta 1 — Monte Ferrara","Bocca Tratto Spino","Cima Valdritta 2218 m","Traversata cresta sud","Discesa a Brenzone"],
+    tips:["Organizzare navetta o seconda auto","Pernottamento a Brenzone possibile","Portare 3 L acqua e cibo per 10 ore","Gita-simbolo della preparazione Manaslu"]
+  },
+
+  // ── PERCORSI FIAVÈ / CAVEDINE / VALLE DEI LAGHI ───────────────
+  {
+    nome:"Castel Pietra e sentiero dei masi",
+    zona:"Cavedine", dislivello:350, km:8, tempo:"2h 30", quota:500, difficolta:"T", auto:"20 min",
+    lat:46.016, lng:10.980,
+    tag:["castello","masi","facile","storia"],
+    desc:"Percorso storico tra i masi e Castel Pietra sopra Cavedine. Terreno semplice, tratti su mulattiera acciottolata. Vista sulla Valle dei Laghi e sul Monte Gazza.",
+    waypoints:["Cavedine, piazza","Mulattiera dei masi","Castel Pietra (ruderi)","Belvedere sud","Rientro"],
+    tips:["Ottimo in primavera con i mandorli in fiore","Castel Pietra: resti medievali visitabili","Adatto per bambini dai 6 anni"]
+  },
+  {
+    nome:"Monte Gazza e cresta sopra Drena",
+    zona:"Valle dei Laghi", dislivello:700, km:11, tempo:"4h", quota:1094, difficolta:"E", auto:"10 min",
+    lat:46.024, lng:10.975,
+    tag:["vicino casa","panoramico","cresta"],
+    desc:"Dalla Valle dei Laghi si sale al Monte Gazza percorrendo la cresta che sovrasta Drena e il Lago di Cavedine. Panorama spettacolare su tutto l'arco gardesano e le Dolomiti del Brenta.",
+    waypoints:["Drena, parcheggio castello","Segnavia CAI 403","Bosco di roverelle","Cresta panoramica","Monte Gazza 1094 m"],
+    tips:["Adatto tutto l'anno","Ottimo per uscite veloci da Dro","Portare acqua: nessuna fonte in cresta"]
+  },
+  {
+    nome:"Sentiero dei Contrabbandieri – Val di Ledro",
+    zona:"Valle di Ledro", dislivello:550, km:10, tempo:"3h 30", quota:1200, difficolta:"E", auto:"40 min",
+    lat:45.887, lng:10.726,
+    tag:["storico","bosco","meno noto"],
+    desc:"Antico percorso dei contrabbandieri tra la Valle di Ledro e la Lombardia. Sentiero storico poco conosciuto, molto suggestivo. Bosco di castagni e punti panoramici sul lago.",
+    waypoints:["Ledro, Bezzecca","Sentiero storico nord","Croce di confine","Quota 1200 m — punto panoramico","Rientro a Bezzecca"],
+    tips:["Poco segnalato: portare cartina 1:25000","Ottimo in autunno con i castagni dorati","Nessun rifugio: pranzo al sacco obbligatorio"]
+  },
+  {
+    nome:"Lago d'Ampola e pascoli di Tremalzo",
+    zona:"Valle di Ledro", dislivello:600, km:12, tempo:"3h 30", quota:1480, difficolta:"E", auto:"50 min",
+    lat:45.848, lng:10.709,
+    tag:["lago","moto","pascoli","meno noto"],
+    desc:"Partendo dal suggestivo Lago d'Ampola si sale ai pascoli di Tremalzo, con vista sul Lago di Garda. Percorso poco noto, ideale per chi cerca silenzio e natura incontaminata.",
+    waypoints:["Lago d'Ampola, parcheggio","Sentiero bosco nord","Bivio Tremalzo","Pascoli aperti Tremalzo","Vetta 1480 m — croce","Rientro"],
+    tips:["Lago d'Ampola: riserva naturale, non disturbare la fauna","Tremalzo: famoso tra i motociclisti per la strada sterrata","Agosto: mirtilli abbondanti"]
+  },
+  {
+    nome:"Cima d'Oro da Mori",
+    zona:"Garda Trentino", dislivello:1000, km:14, tempo:"5h", quota:1570, difficolta:"E", auto:"15 min",
+    lat:45.858, lng:10.977,
+    tag:["allenamento","vicino casa","Mori"],
+    desc:"Salita dalla piana di Mori alla Cima d'Oro, uno dei balconi panoramici più belli sul Lago di Garda. Sentiero lungo e continuo, ottimo per costruire il fondo aerobico.",
+    waypoints:["Mori, parcheggio stazione","Segnavia 657","Malga d'Oro bassa","Malga d'Oro alta","Cima d'Oro 1570 m"],
+    tips:["Acqua alla malga in stagione","Vista 360°: Garda, Vallagarina, Adamello","Ottimo allenamento infrasettimanale da Dro"]
+  },
+
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// STATO
+// ═══════════════════════════════════════════════════════════════════
+let fatti     = JSON.parse(localStorage.getItem("fatti")     || "[]");
+let preferiti = JSON.parse(localStorage.getItem("preferiti") || "[]");
+let gpsLog    = JSON.parse(localStorage.getItem("gpsLog")    || "[]");
+
+function salva() {
+  localStorage.setItem("fatti",     JSON.stringify(fatti));
+  localStorage.setItem("preferiti", JSON.stringify(preferiti));
+}
+
+function toggleFatto(nome, e) {
+  e && e.stopPropagation();
+  fatti = fatti.includes(nome) ? fatti.filter(x=>x!==nome) : [...fatti, nome];
+  salva(); applicaFiltri();
+}
+function togglePreferito(nome, e) {
+  e && e.stopPropagation();
+  preferiti = preferiti.includes(nome) ? preferiti.filter(x=>x!==nome) : [...preferiti, nome];
+  salva(); applicaFiltri();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BADGES
+// ═══════════════════════════════════════════════════════════════════
+function badges(t) {
+  const b = [];
+  if (t.dislivello >= 1300) b.push({text:"🔥 Manaslu training", cls:"badge-manaslu"});
+  if (t.quota >= 2500)      b.push({text:"🏔 Alta quota",       cls:"badge-quota"});
+  if (t.km >= 18)           b.push({text:"🚶 Lunga distanza",   cls:"badge-lungo"});
+  return b.map(x=>`<span class="tag ${x.cls}">${x.text}</span>`).join("");
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RENDER CARDS
+// ═══════════════════════════════════════════════════════════════════
+function render(lista) {
+  const wrap = document.getElementById("cards");
+  if (!lista.length) {
+    wrap.innerHTML = `<div class="empty"><span>🏔</span>Nessun trekking trovato con questi filtri.</div>`;
+    updateStats(); updateCoach(); return;
+  }
+  wrap.innerHTML = lista.map((t,i) => {
+    const isFatto    = fatti.includes(t.nome);
+    const isPref     = preferiti.includes(t.nome);
+    return `
+    <div class="card${t.dislivello>=1200?' manaslu':''}${isFatto?' fatto':''}"
+         onclick="openModal('${t.nome.replace(/'/g,"\\'")}')">
+      <div class="card-top">
+        <div class="card-zona">${t.zona}</div>
+        <h3>${t.nome}</h3>
+        <div class="diff-badge diff-${t.difficolta.replace('+','A')}">${t.difficolta}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-metrics">
+          <div class="metric"><div class="k">Dislivello</div><div class="v">⬆ ${t.dislivello} m</div></div>
+          <div class="metric"><div class="k">Distanza</div><div class="v">📏 ${t.km} km</div></div>
+          <div class="metric"><div class="k">Tempo</div><div class="v">⏱ ${t.tempo}</div></div>
+          <div class="metric"><div class="k">Quota max</div><div class="v">🏔 ${t.quota} m</div></div>
+        </div>
+        <div class="tags">
+          ${t.tag.map(g=>`<span class="tag">${g}</span>`).join("")}
+          ${badges(t)}
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-detail" onclick="event.stopPropagation();openModal('${t.nome.replace(/'/g,"\\'")}')">🗺 Dettaglio</button>
+          <button class="btn btn-fatto${isFatto?' active':''}"
+            onclick="toggleFatto('${t.nome.replace(/'/g,"\\'")}',event)">
+            ${isFatto ? "✅ Fatto" : "○ Fatto"}
+          </button>
+          <button class="btn btn-fav${isPref?' active':''}"
+            onclick="togglePreferito('${t.nome.replace(/'/g,"\\'")}',event)">
+            ${isPref ? "⭐" : "☆"}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  updateStats(); updateCoach();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STATISTICHE
+// ═══════════════════════════════════════════════════════════════════
+function updateStats() {
+  const dplus = fatti.reduce((a,n)=>{ const t=trekking.find(x=>x.nome===n); return t?a+t.dislivello:a; },0);
+  const weekAgo = Date.now() - 7*864e5;
+  const weekly  = gpsLog.filter(x=>new Date(x.date).getTime()>weekAgo).reduce((a,x)=>a+Number(x.dplus),0);
+  document.getElementById("doneCount").textContent  = fatti.length;
+  document.getElementById("totalCount").textContent = trekking.length;
+  document.getElementById("dplusTotal").textContent = dplus.toLocaleString("it");
+  document.getElementById("favCount").textContent   = preferiti.length;
+  document.getElementById("weeklyVal").textContent  = weekly.toLocaleString("it");
+  // header
+  document.getElementById("hDone").textContent    = fatti.length;
+  document.getElementById("hTotal").textContent   = trekking.length;
+  document.getElementById("hDplus").textContent   = dplus.toLocaleString("it");
+  document.getElementById("hWeekly").textContent  = weekly.toLocaleString("it");
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// COACH
+// ═══════════════════════════════════════════════════════════════════
+function updateCoach() {
+  const weekAgo = Date.now() - 7*864e5;
+  const weekly  = gpsLog.filter(x=>new Date(x.date).getTime()>weekAgo).reduce((a,x)=>a+Number(x.dplus),0);
+  const dplus   = fatti.reduce((a,n)=>{ const t=trekking.find(x=>x.nome===n); return t?a+t.dislivello:a; },0);
+  let status, sug=[];
+  if      (weekly < 1000) { status="⚠️ Settimana leggera — riprendi il ritmo"; sug=trekking.filter(t=>t.dislivello<=600).slice(0,3); }
+  else if (weekly < 3000) { status="🌱 Base aerobica in costruzione";           sug=trekking.filter(t=>t.dislivello<=900).slice(0,3); }
+  else if (weekly < 6000) { status="💪 Buona forma trekking";                   sug=trekking.filter(t=>t.dislivello<=1200).slice(0,3); }
+  else if (weekly < 9000) { status="🔥 Pronta per Manaslu base";                sug=trekking.filter(t=>t.dislivello>=1200).slice(0,3); }
+  else                    { status="🏔 Livello trekking avanzato — ottimo!";    sug=trekking.filter(t=>t.dislivello>=1400).slice(0,3); }
+  const nomi = sug.filter(t=>!fatti.includes(t.nome)).map(t=>`<b>${t.nome}</b> (${t.dislivello}m)`).join(" · ");
+  document.getElementById("coachText").innerHTML =
+    `${status}${nomi ? ` — Suggeriti: ${nomi}` : ""}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// FILTRI
+// ═══════════════════════════════════════════════════════════════════
+function applicaFiltri() {
+  let f = [...trekking];
+  const search  = document.getElementById("search").value.toLowerCase();
+  const zona    = document.getElementById("zona").value;
+  const diff    = document.getElementById("difficolta").value;
+  const dslv    = document.getElementById("dislivello").value;
+  const stato   = document.getElementById("filtroStato").value;
+  const sort    = document.getElementById("sort").value;
+
+  if (search) f = f.filter(t => (t.nome+t.zona+t.tag.join(" ")).toLowerCase().includes(search));
+  if (zona)   f = f.filter(t => t.zona === zona);
+  if (diff)   f = f.filter(t => t.difficolta === diff);
+  if (stato === "fatti")     f = f.filter(t => fatti.includes(t.nome));
+  if (stato === "da-fare")   f = f.filter(t => !fatti.includes(t.nome));
+  if (stato === "preferiti") f = f.filter(t => preferiti.includes(t.nome));
+  if (dslv) {
+    const [mn,mx] = dslv.split("-").map(Number);
+    f = f.filter(t => mx ? t.dislivello>=mn && t.dislivello<=mx : t.dislivello>=mn);
+  }
+  if      (sort==="asc")    f.sort((a,b)=>a.dislivello-b.dislivello);
+  else if (sort==="desc")   f.sort((a,b)=>b.dislivello-a.dislivello);
+  else if (sort==="km-asc") f.sort((a,b)=>a.km-b.km);
+
+  render(f);
+}
+
+document.querySelectorAll("#search,#zona,#difficolta,#dislivello,#filtroStato,#sort")
+  .forEach(el => el.addEventListener("input", applicaFiltri));
+
+// ═══════════════════════════════════════════════════════════════════
+// MODAL DETTAGLIO
+// ═══════════════════════════════════════════════════════════════════
+let modalMap = null;
+
+function openModal(nome) {
+  const t = trekking.find(x => x.nome === nome);
+  if (!t) return;
+
+  document.getElementById("mTitle").textContent = t.nome;
+  document.getElementById("mZona").textContent  = `${t.zona} · ${t.difficolta} · 🚗 ${t.auto} da Dro`;
+
+  document.getElementById("mMetrics").innerHTML = [
+    {k:"Dislivello", v:`${t.dislivello} m`},
+    {k:"Distanza",   v:`${t.km} km`},
+    {k:"Tempo",      v:t.tempo},
+    {k:"Quota max",  v:`${t.quota} m`},
+    {k:"Difficoltà", v:t.difficolta},
+    {k:"Da Dro",     v:t.auto},
+  ].map(m=>`<div class="mmetric"><div class="mk">${m.k}</div><div class="mv">${m.v}</div></div>`).join("");
+
+  document.getElementById("mDesc").textContent = t.desc;
+  document.getElementById("mWaypoints").innerHTML = t.waypoints.map(w=>`<li>${w}</li>`).join("");
+  document.getElementById("mTips").innerHTML = t.tips.map(tip=>`<li>${tip}</li>`).join("");
+
+  document.getElementById("modalOverlay").classList.add("open");
+
+  // Mappa Leaflet nel modal
+  setTimeout(() => {
+    const mapEl = document.getElementById("modalMap");
+    if (modalMap) { modalMap.remove(); modalMap = null; }
+    mapEl.innerHTML = "";
+
+    modalMap = L.map("modalMap", {zoomControl:true, scrollWheelZoom:false})
+      .setView([t.lat, t.lng], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {attribution:"© OSM"}).addTo(modalMap);
+
+    // Marker partenza
+    const iconP = L.divIcon({
+      html:`<div style="background:var(--forest);color:#fff;width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4);font-size:14px">
+              <span style="transform:rotate(45deg)">🚶</span></div>`,
+      iconSize:[32,32], iconAnchor:[16,32], className:""
+    });
+    L.marker([t.lat, t.lng], {icon:iconP})
+      .addTo(modalMap)
+      .bindPopup(`<b>Partenza</b><br>${t.nome}`)
+      .openPopup();
+
+    modalMap.invalidateSize();
+  }, 150);
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById("modalOverlay")) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById("modalOverlay").classList.remove("open");
+  if (modalMap) { modalMap.remove(); modalMap = null; }
+}
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeModalDirect(); });
+
+// ═══════════════════════════════════════════════════════════════════
+// GPS / ANALYTICS
+// ═══════════════════════════════════════════════════════════════════
+let tracking=false, path=[], watchId=null;
+
+function haversine(a,b) {
+  const R=6371000, r=x=>x*Math.PI/180,
+    dLat=r(b.lat-a.lat), dLng=r(b.lng-a.lng),
+    x=Math.sin(dLat/2)**2+Math.sin(dLng/2)**2*Math.cos(r(a.lat))*Math.cos(r(b.lat));
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function analyzeTrack(p) {
+  let dist=0,gain=0;
+  for(let i=1;i<p.length;i++){
+    dist+=haversine(p[i-1],p[i]);
+    const d=(p[i].alt||0)-(p[i-1].alt||0);
+    if(d>0)gain+=d;
+  }
+  return {distance:(dist/1000).toFixed(2), gain:Math.round(gain)};
+}
+
+function startTracking() {
+  if(tracking)return;
+  tracking=true; path=[];
+  document.getElementById("liveStats").innerHTML="📍 Tracciamento avviato…";
+  watchId=navigator.geolocation.watchPosition(pos=>{
+    if(!tracking)return;
+    path.push({lat:pos.coords.latitude,lng:pos.coords.longitude,alt:pos.coords.altitude,time:Date.now()});
+    if(path.length>=2){
+      const p=analyzeTrack(path);
+      document.getElementById("liveStats").innerHTML=`📏 ${p.distance} km | ⬆ D+ ${p.gain} m`;
     }
-  </script>
+  },err=>{
+    document.getElementById("liveStats").innerHTML="⚠️ GPS: "+err.message;
+  },{enableHighAccuracy:true,maximumAge:1000});
+}
 
+function endTrek() {
+  if(!tracking)return;
+  tracking=false;
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  if(path.length<2){document.getElementById("liveStats").innerHTML="⚠️ Percorso troppo corto.";return;}
+  const r=analyzeTrack(path);
+  gpsLog.push({date:new Date().toISOString(),km:r.distance,dplus:r.gain});
+  localStorage.setItem("gpsLog",JSON.stringify(gpsLog));
+  document.getElementById("liveStats").innerHTML=`✅ Salvato — ${r.distance} km | D+ ${r.gain} m`;
+  updateStats(); updateCoach();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PWA INSTALL
+// ═══════════════════════════════════════════════════════════════════
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById("installBtn").classList.add("show");
+});
+document.getElementById("installBtn").addEventListener("click",()=>{
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}
+});
+
+// ── AVVIO ──────────────────────────────────────────────────────────
+applicaFiltri();
+</script>
 </body>
 </html>
