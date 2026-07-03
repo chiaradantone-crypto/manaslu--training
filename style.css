@@ -116,3 +116,137 @@ input, select {
   z-index: 999;
   cursor: pointer;
 }
+
+/* ─── MODAL DETTAGLIO ──────────────────────────────────────────────────────── */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 1000;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal-box {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: #eee;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 1em;
+  cursor: pointer;
+  line-height: 32px;
+  text-align: center;
+  padding: 0;
+}
+
+.modal-box h2 {
+  color: #2e5b3b;
+  margin: 0 32px 4px 0;
+  font-size: 1.2em;
+}
+
+.modal-zona {
+  color: #888;
+  margin: 0 0 16px 0;
+  font-size: 0.9em;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.modal-dato {
+  background: #f3faf5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-dato span {
+  font-size: 0.78em;
+  color: #666;
+}
+
+.modal-dato strong {
+  font-size: 1em;
+  color: #2e5b3b;
+}
+
+.modal-section {
+  margin-top: 16px;
+}
+
+.modal-section label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.modal-section textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-family: Arial, sans-serif;
+  font-size: 0.9em;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+
+.modal-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-link {
+  display: inline-block;
+  padding: 8px 14px;
+  background: #2e5b3b;
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9em;
+}
+
+.btn-link:hover {
+  background: #1e3d28;
+}
+
+.btn-dettaglio {
+  background: #2e5b3b;
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .modal-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .modal-box {
+    padding: 20px 16px;
+  }
+}

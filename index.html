@@ -94,6 +94,51 @@
   <!-- Pulsante installa PWA -->
   <button id="installBtn">📲 Installa app</button>
 
+  <!-- MODAL DETTAGLIO ITINERARIO -->
+  <div id="dettaglio-modal" class="modal-overlay">
+    <div class="modal-box">
+
+      <button class="modal-close" onclick="chiudiDettaglio()">✕</button>
+
+      <h2 id="modal-titolo"></h2>
+      <p class="modal-zona" id="modal-zona"></p>
+
+      <div class="modal-grid">
+        <div class="modal-dato"><span>⬆️ Dislivello</span><strong id="modal-dislivello"></strong></div>
+        <div class="modal-dato"><span>📏 Distanza</span><strong id="modal-km"></strong></div>
+        <div class="modal-dato"><span>⏱ Tempo</span><strong id="modal-tempo"></strong></div>
+        <div class="modal-dato"><span>🏔 Quota max</span><strong id="modal-quota"></strong></div>
+        <div class="modal-dato"><span>🥾 Difficoltà</span><strong id="modal-diff"></strong></div>
+        <div class="modal-dato"><span>🚗 In auto da Dro</span><strong id="modal-auto"></strong></div>
+      </div>
+
+      <div class="modal-section">
+        <div id="modal-tags"></div>
+      </div>
+
+      <div class="modal-section">
+        <label><strong>📝 Note personali</strong></label>
+        <textarea id="modal-note" rows="4" placeholder="Aggiungi note, condizioni sentiero, equipaggiamento usato..."></textarea>
+        <button onclick="salvaNota()">💾 Salva nota</button>
+        <span id="nota-feedback" style="margin-left:8px;color:#2e5b3b;font-size:0.9em;"></span>
+      </div>
+
+      <div class="modal-section" id="modal-gpx"></div>
+
+      <div class="modal-section modal-links">
+        <strong>🔗 Cerca online:</strong>
+        <a id="modal-komoot" href="#" target="_blank" class="btn-link">🗺 Komoot</a>
+        <a id="modal-outdoor" href="#" target="_blank" class="btn-link">🏔 Outdooractive</a>
+      </div>
+
+      <div class="modal-section buttons">
+        <button id="modal-fatto"     onclick="toggleFatto(this.dataset.nome);    apriDettaglio(this.dataset.nome)"></button>
+        <button id="modal-preferito" onclick="togglePreferito(this.dataset.nome); apriDettaglio(this.dataset.nome)"></button>
+      </div>
+
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
   <script src="app.js"></script>
   <script src="analytics.js"></script>

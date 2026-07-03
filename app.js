@@ -110,6 +110,82 @@ function badge(t) {
 }
 
 
+// ─── MODAL DETTAGLIO ──────────────────────────────────────────────────────────
+
+function apriDettaglio(nome) {
+  const t = trekking.find(x => x.nome === nome);
+  if (!t) return;
+
+  const note = getNota(nome);
+
+  const komootQuery = encodeURIComponent(t.nome + " " + t.zona);
+  const outdoorQuery = encodeURIComponent(t.nome + " " + t.zona);
+
+  document.getElementById("modal-titolo").textContent   = t.nome;
+  document.getElementById("modal-zona").textContent     = t.zona;
+  document.getElementById("modal-dislivello").textContent = t.dislivello + " m";
+  document.getElementById("modal-km").textContent       = t.km + " km";
+  document.getElementById("modal-tempo").textContent    = t.tempo;
+  document.getElementById("modal-quota").textContent    = t.quota + " m";
+  document.getElementById("modal-diff").textContent     = t.difficolta;
+  document.getElementById("modal-auto").textContent     = t.auto;
+
+  document.getElementById("modal-tags").innerHTML =
+    t.tag.map(tag => `<span class="tag">${tag}</span>`).join("") + badge(t);
+
+  document.getElementById("modal-note").value = note;
+  document.getElementById("modal-note").dataset.nome = nome;
+
+  const gpxEl = document.getElementById("modal-gpx");
+  if (t.gpx && t.gpx !== "da aggiungere") {
+    gpxEl.innerHTML = `<a href="${t.gpx}" target="_blank">📥 Scarica traccia GPX</a>`;
+  } else {
+    gpxEl.innerHTML = `<span style="color:#aaa">📍 Traccia GPX non ancora disponibile</span>`;
+  }
+
+  document.getElementById("modal-komoot").href =
+    `https://www.komoot.com/it-it/discover/search#q=${komootQuery}`;
+  document.getElementById("modal-outdoor").href =
+    `https://www.outdooractive.com/it/routes/#!q=${outdoorQuery}&ch=activitytype_hiking`;
+
+  document.getElementById("modal-fatto").textContent =
+    fatti.includes(nome) ? "✅ Fatto" : "Mark fatto";
+  document.getElementById("modal-fatto").dataset.nome = nome;
+
+  document.getElementById("modal-preferito").textContent =
+    preferiti.includes(nome) ? "⭐ Preferito" : "Preferito";
+  document.getElementById("modal-preferito").dataset.nome = nome;
+
+  document.getElementById("dettaglio-modal").style.display = "flex";
+}
+
+function chiudiDettaglio() {
+  document.getElementById("dettaglio-modal").style.display = "none";
+}
+
+function getNota(nome) {
+  const note = JSON.parse(localStorage.getItem("note") || "{}");
+  return note[nome] || "";
+}
+
+function salvaNota() {
+  const el   = document.getElementById("modal-note");
+  const nome = el.dataset.nome;
+  const note = JSON.parse(localStorage.getItem("note") || "{}");
+  note[nome] = el.value;
+  localStorage.setItem("note", JSON.stringify(note));
+  const fb = document.getElementById("nota-feedback");
+  fb.textContent = "✅ Nota salvata";
+  setTimeout(() => fb.textContent = "", 2000);
+}
+
+// chiude il modal cliccando fuori
+document.addEventListener("click", (e) => {
+  const modal = document.getElementById("dettaglio-modal");
+  if (e.target === modal) chiudiDettaglio();
+});
+
+
 // ─── RENDER CARDS ─────────────────────────────────────────────────────────────
 
 function render(lista) {
@@ -131,10 +207,13 @@ function render(lista) {
         ${badge(t)}
       </div>
       <div class="buttons">
-        <button onclick="toggleFatto('${t.nome}')">
+        <button class="btn-dettaglio" onclick="apriDettaglio('${t.nome.replace(/'/g,"\'")}')">
+          🔍 Dettaglio
+        </button>
+        <button onclick="toggleFatto('${t.nome.replace(/'/g,"\'")}')">
           ${fatti.includes(t.nome) ? "✅ Fatto" : "Mark fatto"}
         </button>
-        <button onclick="togglePreferito('${t.nome}')">
+        <button onclick="togglePreferito('${t.nome.replace(/'/g,"\'")}')">
           ${preferiti.includes(t.nome) ? "⭐ Preferito" : "Preferito"}
         </button>
       </div>
