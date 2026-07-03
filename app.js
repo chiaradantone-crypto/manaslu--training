@@ -33,6 +33,37 @@ const trekking = [
   { nome:"Monte Baldo: sentiero delle creste integrale", zona:"Monte Baldo", dislivello:1700, km:26, tempo:"8 h 30", quota:2218, difficolta:"EE", auto:"1h", gpx:"da aggiungere", tag:["simulazione Manaslu","top training"] },
   { nome:"Adamello: Rifugio Garibaldi",        zona:"Adamello",       dislivello:1200, km:15,  tempo:"6 h",      quota:2550, difficolta:"E",  auto:"1h30",    gpx:"da aggiungere", tag:["quota","lungo"] },
   { nome:"Bondone: giro completo delle tre cime", zona:"Bondone",     dislivello:1100, km:18,  tempo:"6 h",      quota:2090, difficolta:"E",  auto:"40 min",  gpx:"da aggiungere", tag:["casa base","resistenza"] },
+
+  // ── NUOVI ITINERARI ──────────────────────────────────────────────────────────
+
+  // 12 APOSTOLI – Brenta
+  { nome:"Rifugio XII Apostoli da Malga Movlina", zona:"Brenta", dislivello:1050, km:14, tempo:"5 h", quota:2489, difficolta:"EE", auto:"1h20", gpx:"da aggiungere", tag:["Scala Santa","Manaslu vibe","selvaggio"] },
+  { nome:"Rifugio XII Apostoli da Val Algone", zona:"Brenta", dislivello:1300, km:18, tempo:"7 h", quota:2489, difficolta:"EE", auto:"1h20", gpx:"da aggiungere", tag:["lungo","Manaslu training","Brenta profondo"] },
+
+  // SETTE SELLE – Lagorai / Valle dei Mocheni
+  { nome:"Rifugio Sette Selle + Lago Erdemolo (anello)", zona:"Lagorai", dislivello:900, km:13, tempo:"5 h", quota:2200, difficolta:"E", auto:"1h", gpx:"da aggiungere", tag:["autunno","foliage","resistenza"] },
+  { nome:"Cima di Sette Selle da Palu del Fersina", zona:"Lagorai", dislivello:1100, km:16, tempo:"6 h", quota:2396, difficolta:"EE", auto:"1h", gpx:"da aggiungere", tag:["cresta","Lagorai selvaggio","Manaslu training"] },
+  { nome:"Lago Ezze + Rifugio Sette Selle da Passo Manghen", zona:"Lagorai", dislivello:1180, km:18, tempo:"7 h", quota:2270, difficolta:"E", auto:"1h20", gpx:"da aggiungere", tag:["allenamento serio","lungo","quota"] },
+
+  // ALTA VIA DI DOBBIACO – Alto Adige / Pusteria
+  { nome:"Alta Via di Dobbiaco - percorso completo", zona:"Dolomiti Orientali", dislivello:1645, km:29, tempo:"11 h", quota:2663, difficolta:"EE", auto:"2h", gpx:"da aggiungere", tag:["simulazione Manaslu","top training","cresta confine"] },
+  { nome:"Alta Via di Dobbiaco - tappa 1 fino al Rifugio Bonner", zona:"Dolomiti Orientali", dislivello:1100, km:15, tempo:"6 h", quota:2663, difficolta:"E", auto:"2h", gpx:"da aggiungere", tag:["panorama Tre Cime","alta quota","volume"] },
+
+  // ANTELAO CON NOTTE AL GALASSI – Cadore
+  { nome:"Antelao: Rifugio Galassi da San Vito di Cadore", zona:"Dolomiti Orientali", dislivello:1000, km:16, tempo:"5 h", quota:2018, difficolta:"E", auto:"2h", gpx:"da aggiungere", tag:["notte in rifugio","Cadore","avvicinamento Antelao"] },
+  { nome:"Antelao via normale con notte al Galassi (2 giorni)", zona:"Dolomiti Orientali", dislivello:2200, km:20, tempo:"2 giorni", quota:3264, difficolta:"EE", auto:"2h", gpx:"da aggiungere", tag:["Re delle Dolomiti","test alta quota","Manaslu specifico"] },
+
+  // RIFUGIO BOLZANO DA UMES
+  { nome:"Rifugio Bolzano da Umes via dei Tronchi", zona:"Alto Adige / Sciliar", dislivello:1550, km:20, tempo:"5 h", quota:2457, difficolta:"E", auto:"1h45", gpx:"da aggiungere", tag:["salita continua","Sciliar","allenamento serio"] },
+
+  // VAL D AMBIEZ + CACCIATORE + AGOSTINI
+  { nome:"Val d Ambiez: Ristoro Dolomiti - Rifugio Cacciatore (a piedi)", zona:"Brenta", dislivello:950, km:16, tempo:"5 h", quota:1821, difficolta:"E", auto:"1h10", gpx:"da aggiungere", tag:["valle lunga","resistenza","Brenta meridionale"] },
+  { nome:"Val d Ambiez: Rifugio Cacciatore - Rifugio Agostini (anello)", zona:"Brenta", dislivello:600, km:10, tempo:"4 h", quota:2410, difficolta:"E", auto:"1h10", gpx:"da aggiungere", tag:["alta quota Brenta","bellissimo","navetta disponibile"] },
+  { nome:"Val d Ambiez completa a piedi: Ristoro Dolomiti - Agostini", zona:"Brenta", dislivello:1650, km:22, tempo:"8 h", quota:2410, difficolta:"EE", auto:"1h10", gpx:"da aggiungere", tag:["Manaslu specifico","lungo","top training"] },
+
+  // LAGO VEDRETTA – Val Nambrone / Presanella
+  { nome:"Lago Vedretta da Rifugio Cornisello (Val Nambrone)", zona:"Adamello", dislivello:670, km:9, tempo:"4 h", quota:2612, difficolta:"E", auto:"1h20", gpx:"da aggiungere", tag:["lago glaciale","alta quota","recupero attivo"] },
+  { nome:"Lago Vedretta + Lago Nero anello (Val Nambrone)", zona:"Adamello", dislivello:900, km:14, tempo:"5 h 30", quota:2612, difficolta:"E", auto:"1h20", gpx:"da aggiungere", tag:["colori Brenta","resistenza","volume"] },
 ];
 
 
